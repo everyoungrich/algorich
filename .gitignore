@@ -23,3 +23,11 @@ trade_log.txt
 # OS
 .DS_Store
 Thumbs.db
+
+# 로컬 로그/덤프/민감 가능 파일
+start_bot*.log
+kis_raw_output.txt
+scan_pool_dump_*.json
+.clasp.json
+backups/
+Claude outputs/
