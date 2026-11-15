@@ -11,7 +11,7 @@ socket.setdefaulttimeout(15.0)
 
 from utils import write_log, GoogleSheetsManager
 from brokers import KISBroker
-from strategies import NHSniperStrategy, NHHunterStrategy, OneDReboundStrategy, MA200TrendStrategy
+from strategies import NHSniperStrategy, NHHunterStrategy, OneDReboundStrategy, MA200TrendStrategy, EnvelopeStrategy
 
 # =====================================================================
 # [사용자 설정 섹션]
@@ -169,6 +169,15 @@ if __name__ == "__main__":
     trend_strategy = MA200TrendStrategy(broker=trend_broker, gs_manager=gs_manager,
                                          mode=trend_mode_kr, dry_run=trend_dry_run)
 
+    # 20D-Envelope 전략 인스턴스 — 1단계 관측(가상매매) 전용: 시세 조회만 사용, 주문 없음
+    # ENVELOPE_CAPITAL: 가상 운용자금(원). 종목당 예산은 이 금액의 10%
+    env_cfg      = STRATEGY_CONFIG["20D-Envelope"]
+    env_mode_kr  = "실전" if env_cfg["mode"] == "REAL" else "모의"
+    env_capital  = int(os.getenv("ENVELOPE_CAPITAL", "10000000"))
+    env_broker   = build_broker(env_cfg, gs_manager)
+    env_strategy = EnvelopeStrategy(broker=env_broker, gs_manager=gs_manager,
+                                    mode=env_mode_kr, dry_run=True, capital=env_capital)
+
     write_log("[env] BASE_URL=" + kis_broker.REAL_BASE_URL)
     write_log("[account] NH-Hunter=" + hunter_broker.cano + " / NH-Sniper=" + kis_broker.cano
               + " / MA200_TREND=" + trend_broker.cano
@@ -192,6 +201,9 @@ if __name__ == "__main__":
 
             # MA200_TREND 틱 (200일선 장기 추세추종)
             trend_strategy.tick(now)
+
+            # 20D-Envelope 틱 (엔벨로프 하단 분할매수 -- 관측 모드)
+            env_strategy.tick(now)
 
             time.sleep(1)
 

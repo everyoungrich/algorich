@@ -31,3 +31,8 @@ scan_pool_dump_*.json
 .clasp.json
 backups/
 Claude outputs/
+
+# 20D-Envelope local state
+envelope_state.json
+envelope_trades.csv
+envelope_universe_cache.json
